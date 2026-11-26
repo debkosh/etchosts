@@ -86,7 +86,7 @@ jobs:
           amarit release -version "${{ steps.rel.outputs.version }}" -version-code "${{ steps.rel.outputs.code }}" \
             -channel "${{ steps.rel.outputs.channel }}" -dist dist -out dist/releases.json -prune \
             -asset "${{ steps.rel.outputs.asset }}" \
-            -url "https://github.com/sudiptadeb/etchosts/releases/download/${{ steps.rel.outputs.tag }}/{asset}"
+            -url "https://github.com/debkosh/etchosts/releases/download/${{ steps.rel.outputs.tag }}/{asset}"
 
       - uses: actions/upload-artifact@v4
         with:

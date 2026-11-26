@@ -79,7 +79,7 @@ normally. On some Android versions the system then shows its own small
 app.
 
 Updates: the app checks for new builds about once an hour and when opened
-(the [amarit](https://github.com/sudiptadeb/amarit) Android library, reading
+(the [amarit](https://github.com/debkosh/amarit) Android library, reading
 the `releases.json` manifest CI publishes), and offers them with an Install /
 Later / Skip dialog. Android asks you to allow installs from this app the
 first time. By default it follows the stable `v*` releases; turn on **Offer
@@ -161,7 +161,7 @@ signed with a stable key from repository secrets (`ETCHOSTS_KEYSTORE_B64`,
 
 A local `assembleRelease` reads the stable key from a key folder:
 `$KEYKOSH_ROOT/etchosts` when `KEYKOSH_ROOT` is set
-([keykosh](https://github.com/sudiptadeb/keykosh)), else `.keys/` at the repo
+([keykosh](https://github.com/debkosh/keykosh)), else `.keys/` at the repo
 root (git-ignored). The folder holds `etchosts-release.jks` and `secrets.env`
 with `ETCHOSTS_KEYSTORE_PASSWORD`, `ETCHOSTS_KEY_ALIAS` and
 `ETCHOSTS_KEY_PASSWORD`. A missing file stops the release build with the path

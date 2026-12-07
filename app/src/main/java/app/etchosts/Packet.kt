@@ -12,10 +12,7 @@ class UdpPacket(
 
 object Packet {
     private fun u16(b: ByteArray, o: Int) = Dns.u16(b, o)
-
-    private fun put16(b: ByteArray, o: Int, v: Int) {
-        b[o] = (v ushr 8).toByte(); b[o + 1] = v.toByte()
-    }
+    private fun put16(b: ByteArray, o: Int, v: Int) = Dns.put16(b, o, v)
 
     fun parse(b: ByteArray, len: Int): UdpPacket? {
         if (len < 1) return null

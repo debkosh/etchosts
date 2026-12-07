@@ -198,10 +198,9 @@ class MainActivity : Activity() {
     }
 
     private fun pickApps() {
-        val prefs = Prefs.get(this)
         val cached = installedApps
         if (cached != null) {
-            AppPicker.show(this, cached, Prefs.appList(prefs)) { saveApps(it) }
+            showApps(cached)
             return
         }
         appsBtn.isEnabled = false
@@ -210,14 +209,17 @@ class MainActivity : Activity() {
             ui.post {
                 installedApps = rows
                 appsBtn.isEnabled = true
-                if (!isFinishing) AppPicker.show(this, rows, Prefs.appList(prefs)) { saveApps(it) }
+                if (!isFinishing) showApps(rows)
             }
         }.start()
     }
 
-    private fun saveApps(apps: Set<String>) {
-        Prefs.get(this).edit().putStringSet(Prefs.APP_LIST, apps).apply()
-        refresh()
+    private fun showApps(rows: List<AppPicker.Row>) {
+        val prefs = Prefs.get(this)
+        AppPicker.show(this, rows, Prefs.appList(prefs)) { apps ->
+            prefs.edit().putStringSet(Prefs.APP_LIST, apps).apply()
+            refresh()
+        }
     }
 
     private fun requestStart() {

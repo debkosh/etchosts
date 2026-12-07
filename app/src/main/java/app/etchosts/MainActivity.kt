@@ -14,9 +14,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.Process
 import android.graphics.Typeface
-import android.text.Editable
 import android.util.Log
-import android.text.TextWatcher
 import android.view.WindowInsets
 import android.widget.Button
 import android.widget.EditText
@@ -83,13 +81,9 @@ class MainActivity : Activity() {
         val prefs = Prefs.get(this)
 
         hostsBox.setText(prefs.getString(Prefs.HOSTS, Prefs.SAMPLE))
-        hostsBox.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-            override fun afterTextChanged(s: Editable?) {
-                dirty = true; ui.removeCallbacks(save); ui.postDelayed(save, 500)
-            }
-        })
+        hostsBox.afterTextChanged {
+            dirty = true; ui.removeCallbacks(save); ui.postDelayed(save, 500)
+        }
 
         val upstreamKeys = Upstream.CHOICES.keys.toList()
         val current = prefs.getString(Prefs.UPSTREAM, upstreamKeys.first())

@@ -43,10 +43,18 @@ object Dns {
     }
 
     /** NOERROR response carrying [addrs] as records of [q].type; empty [addrs] = NODATA. */
-    fun answer(query: ByteArray, q: Question, addrs: List<ByteArray>): ByteArray {
+    fun answer(query: ByteArray, q: Question, addrs: List<ByteArray>): ByteArray = response(query, q, 0, addrs)
+
+    fun error(query: ByteArray, q: Question, rcode: Int): ByteArray = response(query, q, rcode, emptyList())
+
+    private fun response(query: ByteArray, q: Question, rcode: Int, addrs: List<ByteArray>): ByteArray {
         val qLen = q.end - 12
         val out = ByteArray(12 + qLen + addrs.sumOf { 12 + it.size })
-        header(out, query, q, 0, addrs.size)
+        put16(out, 0, q.id)
+        // QR=1, keep RD from the query, RA=1
+        put16(out, 2, 0x8000 or (u16(query, 2) and 0x0100) or 0x0080 or rcode)
+        put16(out, 4, 1)
+        put16(out, 6, addrs.size)
         System.arraycopy(query, 12, out, 12, qLen)
         var p = 12 + qLen
         for (a in addrs) {
@@ -59,22 +67,6 @@ object Dns {
             p += 12 + a.size
         }
         return out
-    }
-
-    fun error(query: ByteArray, q: Question, rcode: Int): ByteArray {
-        val qLen = q.end - 12
-        val out = ByteArray(12 + qLen)
-        header(out, query, q, rcode, 0)
-        System.arraycopy(query, 12, out, 12, qLen)
-        return out
-    }
-
-    private fun header(out: ByteArray, query: ByteArray, q: Question, rcode: Int, ancount: Int) {
-        put16(out, 0, q.id)
-        // QR=1, keep RD from the query, RA=1
-        put16(out, 2, 0x8000 or (u16(query, 2) and 0x0100) or 0x0080 or rcode)
-        put16(out, 4, 1)
-        put16(out, 6, ancount)
     }
 
     /** Local answer for a hosts hit: A gets the IPv4s, AAAA the IPv6s, anything else NODATA. */

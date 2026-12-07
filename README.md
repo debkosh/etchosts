@@ -1,4 +1,9 @@
-# etc hosts
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/lockup-dark.svg">
+    <img src="docs/brand/lockup.svg" alt="etchosts" height="56">
+  </picture>
+</h1>
 
 A tiny Android app that gives your phone an `/etc/hosts` file, without root.
 

@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import android.view.View
 import android.view.ViewGroup
 import android.content.Intent
 import android.net.VpnService
@@ -11,13 +12,17 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.Process
+import android.graphics.Typeface
 import android.text.Editable
+import android.util.Log
 import android.text.TextWatcher
 import android.view.WindowInsets
 import android.widget.Button
 import android.widget.EditText
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
+import android.widget.ScrollView
 import android.widget.Spinner
 import android.widget.Switch
 import android.widget.TextView
@@ -55,9 +60,9 @@ class MainActivity : Activity() {
         try {
             updater = Amarit.start(this) // update prompts, configured by the repository's amarit.json
         } catch (e: Exception) { // an updater must never take the app down
-            android.util.Log.w(DnsVpnService.TAG, "update check not started", e)
+            Log.w(DnsVpnService.TAG, "update check not started", e)
         }
-        val root = findViewById<android.view.View>(R.id.root)
+        val root = findViewById<View>(R.id.root)
         root.setOnApplyWindowInsetsListener { v, insets -> // targetSdk 35 is edge-to-edge
             val pad = (16 * resources.displayMetrics.density).toInt()
             if (Build.VERSION.SDK_INT >= 30) {
@@ -117,7 +122,7 @@ class MainActivity : Activity() {
         val checkBtn = findViewById<Button>(R.id.checkUpdate)
         val updateStatus = findViewById<TextView>(R.id.updateStatus)
         checkBtn.setOnClickListener {
-            updateStatus.visibility = android.view.View.VISIBLE
+            updateStatus.visibility = View.VISIBLE
             val u = updater
             if (u == null) {
                 updateStatus.text = "The updater did not start on this phone, so updates cannot be checked here. " +
@@ -189,7 +194,7 @@ class MainActivity : Activity() {
         }
         sp.setSelection(selected, false)
         sp.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(p: AdapterView<*>?, v: android.view.View?, pos: Int, idL: Long) {
+            override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, idL: Long) {
                 if (pos != selected || sp.tag == true) onPick(pos)
                 sp.tag = true // the first callback is the preselection, not a pick
             }
@@ -261,7 +266,7 @@ class MainActivity : Activity() {
                 val c = cm.getNetworkCapabilities(it) ?: return@any false
                 // Our own tun can linger a moment after stopping; Android reveals the owner only to the owner.
                 c.hasTransport(NetworkCapabilities.TRANSPORT_VPN) &&
-                    !(Build.VERSION.SDK_INT >= 29 && c.ownerUid == android.os.Process.myUid())
+                    !(Build.VERSION.SDK_INT >= 29 && c.ownerUid == Process.myUid())
             }
         } catch (e: Exception) {
             false
@@ -288,7 +293,7 @@ class MainActivity : Activity() {
         }
         val tv = TextView(this).apply {
             this.text = text
-            typeface = android.graphics.Typeface.MONOSPACE
+            typeface = Typeface.MONOSPACE
             textSize = 12f
             setTextIsSelectable(true)
             val p = (20 * resources.displayMetrics.density).toInt()
@@ -296,7 +301,7 @@ class MainActivity : Activity() {
         }
         AlertDialog.Builder(this)
             .setTitle("Recent lookups (newest first)")
-            .setView(android.widget.ScrollView(this).apply { addView(tv) })
+            .setView(ScrollView(this).apply { addView(tv) })
             .setPositiveButton("Close", null)
             .show()
     }
@@ -374,6 +379,6 @@ class MainActivity : Activity() {
             )
         }
         warning.text = warn.joinToString("\n\n")
-        warning.visibility = if (warn.isEmpty()) android.view.View.GONE else android.view.View.VISIBLE
+        warning.visibility = if (warn.isEmpty()) View.GONE else View.VISIBLE
     }
 }

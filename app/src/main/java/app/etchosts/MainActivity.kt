@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import android.view.View
 import android.view.ViewGroup
 import android.content.Intent
 import android.net.VpnService
@@ -11,13 +12,15 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.text.Editable
-import android.text.TextWatcher
+import android.os.Process
+import android.graphics.Typeface
+import android.util.Log
 import android.view.WindowInsets
 import android.widget.Button
 import android.widget.EditText
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
+import android.widget.ScrollView
 import android.widget.Spinner
 import android.widget.Switch
 import android.widget.TextView
@@ -55,9 +58,9 @@ class MainActivity : Activity() {
         try {
             updater = Amarit.start(this) // update prompts, configured by the repository's amarit.json
         } catch (e: Exception) { // an updater must never take the app down
-            android.util.Log.w(DnsVpnService.TAG, "update check not started", e)
+            Log.w(DnsVpnService.TAG, "update check not started", e)
         }
-        val root = findViewById<android.view.View>(R.id.root)
+        val root = findViewById<View>(R.id.root)
         root.setOnApplyWindowInsetsListener { v, insets -> // targetSdk 35 is edge-to-edge
             val pad = (16 * resources.displayMetrics.density).toInt()
             if (Build.VERSION.SDK_INT >= 30) {
@@ -78,13 +81,9 @@ class MainActivity : Activity() {
         val prefs = Prefs.get(this)
 
         hostsBox.setText(prefs.getString(Prefs.HOSTS, Prefs.SAMPLE))
-        hostsBox.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-            override fun afterTextChanged(s: Editable?) {
-                dirty = true; ui.removeCallbacks(save); ui.postDelayed(save, 500)
-            }
-        })
+        hostsBox.afterTextChanged {
+            dirty = true; ui.removeCallbacks(save); ui.postDelayed(save, 500)
+        }
 
         val upstreamKeys = Upstream.CHOICES.keys.toList()
         val current = prefs.getString(Prefs.UPSTREAM, upstreamKeys.first())
@@ -117,7 +116,7 @@ class MainActivity : Activity() {
         val checkBtn = findViewById<Button>(R.id.checkUpdate)
         val updateStatus = findViewById<TextView>(R.id.updateStatus)
         checkBtn.setOnClickListener {
-            updateStatus.visibility = android.view.View.VISIBLE
+            updateStatus.visibility = View.VISIBLE
             val u = updater
             if (u == null) {
                 updateStatus.text = "The updater did not start on this phone, so updates cannot be checked here. " +
@@ -189,7 +188,7 @@ class MainActivity : Activity() {
         }
         sp.setSelection(selected, false)
         sp.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(p: AdapterView<*>?, v: android.view.View?, pos: Int, idL: Long) {
+            override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, idL: Long) {
                 if (pos != selected || sp.tag == true) onPick(pos)
                 sp.tag = true // the first callback is the preselection, not a pick
             }
@@ -198,10 +197,9 @@ class MainActivity : Activity() {
     }
 
     private fun pickApps() {
-        val prefs = Prefs.get(this)
         val cached = installedApps
         if (cached != null) {
-            AppPicker.show(this, cached, Prefs.appList(prefs)) { saveApps(it) }
+            showApps(cached)
             return
         }
         appsBtn.isEnabled = false
@@ -210,14 +208,17 @@ class MainActivity : Activity() {
             ui.post {
                 installedApps = rows
                 appsBtn.isEnabled = true
-                if (!isFinishing) AppPicker.show(this, rows, Prefs.appList(prefs)) { saveApps(it) }
+                if (!isFinishing) showApps(rows)
             }
         }.start()
     }
 
-    private fun saveApps(apps: Set<String>) {
-        Prefs.get(this).edit().putStringSet(Prefs.APP_LIST, apps).apply()
-        refresh()
+    private fun showApps(rows: List<AppPicker.Row>) {
+        val prefs = Prefs.get(this)
+        AppPicker.show(this, rows, Prefs.appList(prefs)) { apps ->
+            prefs.edit().putStringSet(Prefs.APP_LIST, apps).apply()
+            refresh()
+        }
     }
 
     private fun requestStart() {
@@ -259,7 +260,7 @@ class MainActivity : Activity() {
                 val c = cm.getNetworkCapabilities(it) ?: return@any false
                 // Our own tun can linger a moment after stopping; Android reveals the owner only to the owner.
                 c.hasTransport(NetworkCapabilities.TRANSPORT_VPN) &&
-                    !(Build.VERSION.SDK_INT >= 29 && c.ownerUid == android.os.Process.myUid())
+                    !(Build.VERSION.SDK_INT >= 29 && c.ownerUid == Process.myUid())
             }
         } catch (e: Exception) {
             false
@@ -286,7 +287,7 @@ class MainActivity : Activity() {
         }
         val tv = TextView(this).apply {
             this.text = text
-            typeface = android.graphics.Typeface.MONOSPACE
+            typeface = Typeface.MONOSPACE
             textSize = 12f
             setTextIsSelectable(true)
             val p = (20 * resources.displayMetrics.density).toInt()
@@ -294,7 +295,7 @@ class MainActivity : Activity() {
         }
         AlertDialog.Builder(this)
             .setTitle("Recent lookups (newest first)")
-            .setView(android.widget.ScrollView(this).apply { addView(tv) })
+            .setView(ScrollView(this).apply { addView(tv) })
             .setPositiveButton("Close", null)
             .show()
     }
@@ -349,9 +350,12 @@ class MainActivity : Activity() {
             "Off \u00b7 $names$scope$bad"
         }
         val warn = mutableListOf<String>()
-        if (!DnsVpnService.running) DnsVpnService.stopReason?.let { warn.add(it) }
-        if (!DnsVpnService.running && DnsVpnService.stopReason != DnsVpnService.REASON_TAKEN_OVER && otherVpnActive()) {
-            warn.add("Another VPN is on. Android runs one VPN at a time: turning this on will disconnect it.")
+        if (!DnsVpnService.running) {
+            val reason = DnsVpnService.stopReason
+            reason?.let { warn.add(it) }
+            if (reason != DnsVpnService.REASON_TAKEN_OVER && otherVpnActive()) {
+                warn.add("Another VPN is on. Android runs one VPN at a time: turning this on will disconnect it.")
+            }
         }
         privateDnsHost()?.let {
             warn.add(
@@ -369,6 +373,6 @@ class MainActivity : Activity() {
             )
         }
         warning.text = warn.joinToString("\n\n")
-        warning.visibility = if (warn.isEmpty()) android.view.View.GONE else android.view.View.VISIBLE
+        warning.visibility = if (warn.isEmpty()) View.GONE else View.VISIBLE
     }
 }

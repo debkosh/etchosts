@@ -6,6 +6,8 @@ plugins {
 // Set when the signing key is missing; fails release builds only.
 var missingKey: String? = null
 
+val generatedAssets = layout.buildDirectory.dir("generated/amarit/assets")
+
 android {
     namespace = "app.etchosts"
     compileSdk = 35
@@ -54,8 +56,7 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
-            signingConfig = if (stable != null) signingConfigs.getByName("stable")
-            else signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (stable != null) "stable" else "debug")
         }
     }
 
@@ -68,7 +69,7 @@ android {
         jvmTarget = "17"
     }
 
-    sourceSets.getByName("main").assets.srcDir(layout.buildDirectory.dir("generated/amarit/assets"))
+    sourceSets.getByName("main").assets.srcDir(generatedAssets)
 }
 
 tasks.matching { it.name == "preReleaseBuild" }.configureEach {
@@ -78,7 +79,7 @@ tasks.matching { it.name == "preReleaseBuild" }.configureEach {
 // amarit.json is the repository file, carried into the APK so the app hardcodes nothing.
 val amaritProjectFile = tasks.register<Copy>("amaritProjectFile") {
     from(rootProject.file("amarit.json"))
-    into(layout.buildDirectory.dir("generated/amarit/assets"))
+    into(generatedAssets)
 }
 tasks.named("preBuild") { dependsOn(amaritProjectFile) }
 

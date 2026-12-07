@@ -101,7 +101,7 @@ class DnsVpnService : VpnService(), SharedPreferences.OnSharedPreferenceChangeLi
 
         /** The app saw that the system no longer counts us as the VPN, but onRevoke never came. */
         fun lostToAnotherVpn() {
-            instance?.let { it.revoked() }
+            instance?.revoked()
         }
 
         private fun debug(msg: String) {
@@ -130,8 +130,9 @@ class DnsVpnService : VpnService(), SharedPreferences.OnSharedPreferenceChangeLi
             }
             ACTION_HIDE_NOTIFICATION -> { // the pref listener re-posts it on the quiet channel
                 Prefs.get(this).edit().putBoolean(Prefs.NOTIFICATION, false).apply()
-                if (!running) stopSelf()
-                return if (running) START_STICKY else START_NOT_STICKY
+                if (running) return START_STICKY
+                stopSelf()
+                return START_NOT_STICKY
             }
         }
         goForeground()
@@ -162,9 +163,7 @@ class DnsVpnService : VpnService(), SharedPreferences.OnSharedPreferenceChangeLi
         nm.createNotificationChannel(
             NotificationChannel(CHANNEL_ALERT, "Turned off by another VPN", NotificationManager.IMPORTANCE_DEFAULT)
         )
-        val open = PendingIntent.getActivity(
-            this, 3, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
-        )
+        val open = openAppIntent(3)
         val n = Notification.Builder(this, CHANNEL_ALERT)
             .setSmallIcon(R.drawable.ic_tile)
             .setContentTitle("DNS override turned off")
@@ -229,14 +228,7 @@ class DnsVpnService : VpnService(), SharedPreferences.OnSharedPreferenceChangeLi
      */
     private fun applyAppScope(b: Builder): Boolean {
         if (appMode == Prefs.MODE_ONLY) {
-            var added = 0
-            for (pkg in apps) {
-                if (pkg == packageName) continue
-                try { b.addAllowedApplication(pkg); added++ } catch (e: PackageManager.NameNotFoundException) {
-                    debug("not installed, skipped: $pkg")
-                }
-            }
-            if (added == 0) { // an empty allow-list would mean "every app", the opposite of what was asked
+            if (addApps { b.addAllowedApplication(it) } == 0) { // an empty allow-list would mean "every app", the opposite of what was asked
                 Log.w(TAG, "mode 'only' with no installed apps chosen, not starting")
                 stopReason = REASON_NO_APPS
                 return false
@@ -244,15 +236,20 @@ class DnsVpnService : VpnService(), SharedPreferences.OnSharedPreferenceChangeLi
             return true
         }
         b.addDisallowedApplication(packageName)
-        if (appMode == Prefs.MODE_EXCLUDE) {
-            for (pkg in apps) {
-                if (pkg == packageName) continue
-                try { b.addDisallowedApplication(pkg) } catch (e: PackageManager.NameNotFoundException) {
-                    debug("not installed, skipped: $pkg")
-                }
+        if (appMode == Prefs.MODE_EXCLUDE) addApps { b.addDisallowedApplication(it) }
+        return true
+    }
+
+    /** Adds each chosen app other than this one, skipping uninstalled ones; returns how many were added. */
+    private fun addApps(add: (String) -> Unit): Int {
+        var added = 0
+        for (pkg in apps) {
+            if (pkg == packageName) continue
+            try { add(pkg); added++ } catch (e: PackageManager.NameNotFoundException) {
+                debug("not installed, skipped: $pkg")
             }
         }
-        return true
+        return added
     }
 
     private fun loadPrefs() {
@@ -402,12 +399,14 @@ class DnsVpnService : VpnService(), SharedPreferences.OnSharedPreferenceChangeLi
         }
     }
 
+    private fun openAppIntent(requestCode: Int): PendingIntent = PendingIntent.getActivity(
+        this, requestCode, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
+    )
+
     private fun buildNotification(): Notification {
         val p = if (::prefs.isInitialized) prefs else Prefs.get(this)
         val quiet = !Prefs.notification(p)
-        val open = PendingIntent.getActivity(
-            this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
-        )
+        val open = openAppIntent(0)
         val stop = PendingIntent.getService(
             this, 1, Intent(this, DnsVpnService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE
         )

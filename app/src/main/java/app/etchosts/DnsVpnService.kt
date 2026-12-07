@@ -162,9 +162,7 @@ class DnsVpnService : VpnService(), SharedPreferences.OnSharedPreferenceChangeLi
         nm.createNotificationChannel(
             NotificationChannel(CHANNEL_ALERT, "Turned off by another VPN", NotificationManager.IMPORTANCE_DEFAULT)
         )
-        val open = PendingIntent.getActivity(
-            this, 3, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
-        )
+        val open = openAppIntent(3)
         val n = Notification.Builder(this, CHANNEL_ALERT)
             .setSmallIcon(R.drawable.ic_tile)
             .setContentTitle("DNS override turned off")
@@ -400,12 +398,14 @@ class DnsVpnService : VpnService(), SharedPreferences.OnSharedPreferenceChangeLi
         }
     }
 
+    private fun openAppIntent(requestCode: Int): PendingIntent = PendingIntent.getActivity(
+        this, requestCode, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
+    )
+
     private fun buildNotification(): Notification {
         val p = if (::prefs.isInitialized) prefs else Prefs.get(this)
         val quiet = !Prefs.notification(p)
-        val open = PendingIntent.getActivity(
-            this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
-        )
+        val open = openAppIntent(0)
         val stop = PendingIntent.getService(
             this, 1, Intent(this, DnsVpnService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE
         )

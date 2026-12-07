@@ -7,13 +7,13 @@ import java.net.HttpURLConnection
 import java.net.InetAddress
 import java.net.URL
 
+private const val TIMEOUT_MS = 4000
+
 interface Upstream {
     /** Sends a raw DNS query, returns the raw response. Throws on failure. */
     fun resolve(query: ByteArray): ByteArray
 
     companion object {
-        const val TIMEOUT_MS = 4000
-
         /** Preference key -> label. The first one is the default. */
         val CHOICES = linkedMapOf(
             "cf_doh" to "Cloudflare DoH (cloudflare-dns.com)",
@@ -36,8 +36,8 @@ class Doh(private val url: String) : Upstream {
     override fun resolve(query: ByteArray): ByteArray {
         val c = URL(url).openConnection() as HttpURLConnection
         try {
-            c.connectTimeout = Upstream.TIMEOUT_MS
-            c.readTimeout = Upstream.TIMEOUT_MS
+            c.connectTimeout = TIMEOUT_MS
+            c.readTimeout = TIMEOUT_MS
             c.requestMethod = "POST"
             c.doOutput = true
             c.setRequestProperty("Content-Type", "application/dns-message")
@@ -64,7 +64,7 @@ class Udp(servers: List<String>, private val protect: (DatagramSocket) -> Boolea
             try {
                 DatagramSocket().use { s ->
                     protect(s)
-                    s.soTimeout = Upstream.TIMEOUT_MS / addrs.size
+                    s.soTimeout = TIMEOUT_MS / addrs.size
                     s.send(DatagramPacket(query, query.size, a, 53))
                     val buf = ByteArray(4096)
                     while (true) {

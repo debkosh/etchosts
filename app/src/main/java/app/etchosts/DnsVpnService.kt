@@ -101,7 +101,7 @@ class DnsVpnService : VpnService(), SharedPreferences.OnSharedPreferenceChangeLi
 
         /** The app saw that the system no longer counts us as the VPN, but onRevoke never came. */
         fun lostToAnotherVpn() {
-            instance?.let { it.revoked() }
+            instance?.revoked()
         }
 
         private fun debug(msg: String) {

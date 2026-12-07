@@ -351,9 +351,12 @@ class MainActivity : Activity() {
             "Off \u00b7 $names$scope$bad"
         }
         val warn = mutableListOf<String>()
-        if (!DnsVpnService.running) DnsVpnService.stopReason?.let { warn.add(it) }
-        if (!DnsVpnService.running && DnsVpnService.stopReason != DnsVpnService.REASON_TAKEN_OVER && otherVpnActive()) {
-            warn.add("Another VPN is on. Android runs one VPN at a time: turning this on will disconnect it.")
+        if (!DnsVpnService.running) {
+            val reason = DnsVpnService.stopReason
+            reason?.let { warn.add(it) }
+            if (reason != DnsVpnService.REASON_TAKEN_OVER && otherVpnActive()) {
+                warn.add("Another VPN is on. Android runs one VPN at a time: turning this on will disconnect it.")
+            }
         }
         privateDnsHost()?.let {
             warn.add(

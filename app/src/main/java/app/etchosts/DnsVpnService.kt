@@ -130,8 +130,9 @@ class DnsVpnService : VpnService(), SharedPreferences.OnSharedPreferenceChangeLi
             }
             ACTION_HIDE_NOTIFICATION -> { // the pref listener re-posts it on the quiet channel
                 Prefs.get(this).edit().putBoolean(Prefs.NOTIFICATION, false).apply()
-                if (!running) stopSelf()
-                return if (running) START_STICKY else START_NOT_STICKY
+                if (running) return START_STICKY
+                stopSelf()
+                return START_NOT_STICKY
             }
         }
         goForeground()

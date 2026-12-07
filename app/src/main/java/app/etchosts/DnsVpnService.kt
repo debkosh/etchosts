@@ -229,14 +229,7 @@ class DnsVpnService : VpnService(), SharedPreferences.OnSharedPreferenceChangeLi
      */
     private fun applyAppScope(b: Builder): Boolean {
         if (appMode == Prefs.MODE_ONLY) {
-            var added = 0
-            for (pkg in apps) {
-                if (pkg == packageName) continue
-                try { b.addAllowedApplication(pkg); added++ } catch (e: PackageManager.NameNotFoundException) {
-                    debug("not installed, skipped: $pkg")
-                }
-            }
-            if (added == 0) { // an empty allow-list would mean "every app", the opposite of what was asked
+            if (addApps { b.addAllowedApplication(it) } == 0) { // an empty allow-list would mean "every app", the opposite of what was asked
                 Log.w(TAG, "mode 'only' with no installed apps chosen, not starting")
                 stopReason = REASON_NO_APPS
                 return false
@@ -244,15 +237,20 @@ class DnsVpnService : VpnService(), SharedPreferences.OnSharedPreferenceChangeLi
             return true
         }
         b.addDisallowedApplication(packageName)
-        if (appMode == Prefs.MODE_EXCLUDE) {
-            for (pkg in apps) {
-                if (pkg == packageName) continue
-                try { b.addDisallowedApplication(pkg) } catch (e: PackageManager.NameNotFoundException) {
-                    debug("not installed, skipped: $pkg")
-                }
+        if (appMode == Prefs.MODE_EXCLUDE) addApps { b.addDisallowedApplication(it) }
+        return true
+    }
+
+    /** Adds each chosen app other than this one, skipping uninstalled ones; returns how many were added. */
+    private fun addApps(add: (String) -> Unit): Int {
+        var added = 0
+        for (pkg in apps) {
+            if (pkg == packageName) continue
+            try { add(pkg); added++ } catch (e: PackageManager.NameNotFoundException) {
+                debug("not installed, skipped: $pkg")
             }
         }
-        return true
+        return added
     }
 
     private fun loadPrefs() {

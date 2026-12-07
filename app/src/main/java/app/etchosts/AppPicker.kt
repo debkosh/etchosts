@@ -42,11 +42,7 @@ object AppPicker {
             if (!chosen.remove(pkg)) chosen.add(pkg)
             adapter.notifyDataSetChanged()
         }
-        view.findViewById<EditText>(R.id.filter).addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-            override fun afterTextChanged(s: Editable?) = adapter.filter(s?.toString() ?: "")
-        })
+        view.findViewById<EditText>(R.id.filter).afterTextChanged { adapter.filter(it) }
         AlertDialog.Builder(activity)
             .setTitle("Choose apps")
             .setView(view)
@@ -80,4 +76,12 @@ object AppPicker {
             return v
         }
     }
+}
+
+internal fun EditText.afterTextChanged(block: (String) -> Unit) {
+    addTextChangedListener(object : TextWatcher {
+        override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+        override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+        override fun afterTextChanged(s: Editable?) = block(s?.toString() ?: "")
+    })
 }

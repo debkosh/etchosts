@@ -47,7 +47,8 @@ first.
 
 Edits to the hosts list and the upstream apply **live** while it is running.
 The status line shows how many queries were answered locally, forwarded and
-failed, and lists the line numbers of hosts lines it could not parse.
+failed, and lists the line numbers of the first five hosts lines it could
+not parse.
 **Recent lookups** lists the last 100 names that reached it and what happened
 to each (local, forwarded, failed). If your name never shows up there, the app
 you test with is not asking the system resolver: it is excluded by the app

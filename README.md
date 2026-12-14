@@ -183,6 +183,8 @@ it looked for, and so does having no key folder at all. Only a GitHub Actions
 pull-request run, which gets no secrets, signs its release build with the
 debug key.
 
+### Debug logging
+
 Debug logging is off by default. To see per-query lines:
 
 ```

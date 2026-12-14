@@ -9,8 +9,8 @@
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
     <!-- Installing updates the amarit library downloads; the user confirms each one. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-    <!-- The library's scheduled update check has a connectivity constraint; Android 14+
-         refuses to schedule such a job without this (normal permission, no prompt). -->
+    <!-- For MainActivity's other-VPN and Private DNS checks, and the library's scheduled update check:
+         Android 14+ refuses a connectivity-constrained job without it (normal permission, no prompt). -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <application

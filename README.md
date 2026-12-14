@@ -142,9 +142,13 @@ Per-app scope uses the VPN builder's allowed/disallowed application lists,
 which Android applies by the UID that opens the socket. The app always keeps
 itself out of its own VPN so its upstream lookups never loop.
 
-No analytics, no other network traffic. Permissions: internet, foreground
-service, notifications (the required "running" notification), and
-"query all packages" so the app picker can list installed apps.
+No analytics. Apart from DNS, the only network traffic is the update check:
+`releases.json` from this repository's releases, and an APK when you tap
+Install. Permissions: internet, network state (to see another VPN or a
+Private DNS hostname, and to schedule the update check), foreground service,
+notifications (the required "running" notification), "query all packages" so
+the app picker can list installed apps, and "install packages" for the
+updates you confirm.
 
 ## Build
 

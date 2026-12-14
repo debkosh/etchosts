@@ -61,13 +61,15 @@ another VPN takes over while this one runs, it turns off, says why on the main
 screen and posts a notification. It cannot run alongside another VPN, and an
 Always-on VPN app set in system settings stops it from starting at all.
 
-Per-app scope ("Apps it applies to"):
+Per-app scope ("Apps"):
 
-- **All**: every app resolves through the hosts list (default).
-- **All except chosen**: the chosen apps keep using the normal resolver, so
-  you can keep, say, your banking app or a VPN-sensitive game out of it.
-- **Only chosen**: just the chosen apps get the override; everything else is
-  untouched. At least one installed app must be chosen or it refuses to start.
+- **All apps**: every app resolves through the hosts list (default).
+- **All apps except the chosen ones**: the chosen apps keep using the normal
+  resolver, so you can keep, say, your banking app or a VPN-sensitive game
+  out of it.
+- **Only the chosen apps**: just the chosen apps get the override; everything
+  else is untouched. At least one installed app must be chosen or it refuses
+  to start.
 
 Tap **Choose apps** to pick from the installed apps that can use the network
 (type to filter). Changing the mode or the list while it is running
@@ -88,8 +90,9 @@ Updates: the app checks for new builds about once an hour and when opened
 the `releases.json` manifest CI publishes), and offers them with an Install /
 Later / Skip dialog. Android asks you to allow installs from this app the
 first time. By default it follows the stable `v*` releases; turn on **Offer
-every main build (dev)** to be offered each push to `main` instead, and
-**Check for updates** checks right away. Nothing installs without your tap.
+every main build (dev channel)** to be offered each push to `main` instead,
+and **Check for updates** checks right away. Nothing installs without your
+tap.
 
 Matching rules:
 

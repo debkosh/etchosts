@@ -160,8 +160,9 @@ echo "sdk.dir=$HOME/Library/Android/sdk" > local.properties   # or set ANDROID_H
 ./gradlew testDebugUnitTest assembleDebug
 ```
 
-The APK lands in `app/build/outputs/apk/debug/app-debug.apk`. CI builds every
-push; a push to `main` replaces the rolling `latest` pre-release with its APK
+The APK lands in `app/build/outputs/apk/debug/app-debug.apk`. CI builds pull
+requests, pushes to `main` and `v*` tags; a push to `main` replaces the
+rolling `latest` pre-release with its APK
 (versionName gets a `+g<sha>` suffix), and each `v*` tag gets its own GitHub
 Release (the tag must match `versionName`, so bump `versionCode` and
 `versionName` first). Both runs rewrite `releases.json` on the `latest`

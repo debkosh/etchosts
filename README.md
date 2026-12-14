@@ -180,8 +180,8 @@ root (git-ignored). The folder holds `etchosts-release.jks` and `secrets.env`
 with `ETCHOSTS_KEYSTORE_PASSWORD`, `ETCHOSTS_KEY_ALIAS` and
 `ETCHOSTS_KEY_PASSWORD`. A missing file stops the release build with the path
 it looked for, and so does having no key folder at all. Only a GitHub Actions
-pull-request run, which gets no secrets, signs its release build with the
-debug key.
+pull-request run signs its release build with the debug key: CI restores the
+stable key on pushes only.
 
 ### Debug logging
 

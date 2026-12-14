@@ -135,8 +135,9 @@ so the tun receives DNS and nothing else. The app reads each UDP packet,
 answers from the hosts table or forwards the raw query upstream (UDP sockets
 are `protect()`ed, and the app itself is excluded from its own VPN so DoH
 lookups never loop), then writes the reply back as an IPv4/IPv6 UDP packet
-with fresh checksums. At most 16 queries are in flight; beyond that, and on
-upstream failure or timeout (4 s), the client gets SERVFAIL.
+with fresh checksums. At most 16 forwarded queries are in flight and 64 more
+wait in a queue; beyond that, and on upstream failure or timeout (4 s), the
+client gets SERVFAIL.
 
 Per-app scope uses the VPN builder's allowed/disallowed application lists,
 which Android applies by the UID that opens the socket. The app always keeps
